@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SurveyRewards - Blockchain Survey Platform</title>
+    <script src="https://cdn.ethers.io/lib/ethers-5.7.2.umd.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #4a5568;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+
+        .wallet-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .wallet-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .wallet-address {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #4a5568;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .section h2 {
+            color: #4a5568;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            background: #f7fafc;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+        }
+
+        .question-builder {
+            border: 2px dashed #cbd5e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .question-item {
+            background: #f7fafc;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .question-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .type-btn {
+            padding: 8px 16px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .type-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .options-container {
+            margin-top: 15px;
+        }
+
+        .option-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .option-input input {
+            flex: 1;
+        }
+
+        .remove-btn {
+            background: #f56565;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .survey-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .survey-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            border: 1px solid #e2e8f0;
+        }
+
+        .survey-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .survey-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .survey-description {
+            color: #718096;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .survey-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #a0aec0;
+        }
+
+        .reward-amount {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-completed {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .status-expired {
+            background: #feebc8;
+            color: #744210;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .reward-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .reward-amount-large {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .timer {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .timer-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .alert-error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #feb2b2;
+        }
+
+        .alert-info {
+            background: #bee3f8;
+            color: #2a4365;
+            border: 1px solid #90cdf4;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #718096;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .survey-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .wallet-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-poll"></i> SurveyRewards</h1>
+            <p>Create surveys, earn rewards, and withdraw directly to your wallet</p>
+        </div>
+
+        <!-- Wallet Connection -->
+        <div class="wallet-section">
+            <div class="wallet-info">
+                <div>
+                    <h3><i class="fas fa-wallet"></i> Wallet Connection</h3>
+                    <div id="walletAddress" class="wallet-address">Not connected</div>
+                </div>
+                <div>
+                    <button id="connectBtn" class="btn" onclick="connectWallet()">
+                        <i class="fas fa-plug"></i> Connect MetaMask
+                    </button>
+                    <button id="switchNetworkBtn" class="btn btn-secondary" onclick="switchToAvalanche()" style="display: none;">
+                        <i class="fas fa-network-wired"></i> Switch to Avalanche
+                    </button>
+                </div>
+            </div>
+            <div id="walletStatus"></div>
+        </div>
+
+        <!-- Main Content Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('create')">
+                <i class="fas fa-plus"></i> Create Survey
+            </div>
+            <div class="tab" onclick="switchTab('participate')">
+                <i class="fas fa-users"></i> Participate
+            </div>
+            <div class="tab" onclick="switchTab('rewards')">
+                <i class="fas fa-coins"></i> My Rewards
+            </div>
+            <div class="tab" onclick="switchTab('manage')">
+                <i class="fas fa-cog"></i> Manage Surveys
+            </div>
+        </div>
+
+        <!-- Create Survey Tab -->
+        <div id="createTab" class="tab-content active">
+            <div class="section">
+                <h2><i class="fas fa-edit"></i> Create New Survey</h2>
+                <form id="surveyForm">
+                    <div class="form-group">
+                        <label for="surveyTitle">Survey Title</label>
+                        <input type="text" id="surveyTitle" class="form-control" placeholder="Enter survey title" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="surveyDescription">Description</label>
+                        <textarea id="surveyDescription" class="form-control" rows="3" placeholder="Describe your survey"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="rewardAmount">Reward Amount (AVAX)</label>
+                        <input type="number" id="rewardAmount" class="form-control" placeholder="0.1" step="0.01" min="0.001" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="startTime">Start Time</label>
+                        <input type="datetime-local" id="startTime" class="form-control" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="duration">Duration (hours)</label>
+                        <input type="number" id="duration" class="form-control" placeholder="24" min="1" max="168" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Questions</label>
+                        <div id="questionsContainer">
+                            <div class="question-builder">
+                                <button type="button" class="btn" onclick="addQuestion()">
+                                    <i class="fas fa-plus"></i> Add Question
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-rocket"></i> Create Survey
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Participate Tab -->
+        <div id="participateTab" class="tab-content">
+            <div class="section">
+                <h2><i class="fas fa-list"></i> Available Surveys</h2>
+                <div id="surveysList" class="survey-grid">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Loading surveys...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rewards Tab -->
+        <div id="rewardsTab" class="tab-content">
+            <div class="section">
+                <h2><i class="fas fa-coins"></i> My Rewards</h2>
+                <div class="reward-info">
+                    <div class="reward-amount-large" id="totalRewards">0 AVAX</div>
+                    <p>Total earned rewards</p>
+                </div>
+                <button class="btn btn-success" onclick="withdrawRewards()">
+                    <i class="fas fa-download"></i> Withdraw All Rewards (Gasless)
+                </button>
+                <div id="rewardsHistory"></div>
+            </div>
+        </div>
+
+        <!-- Manage Surveys Tab -->
+        <div id="manageTab" class="tab-content">
+            <div class="section">
+                <h2><i class="fas fa-tasks"></i> My Surveys</h2>
+                <div id="mySurveysList" class="survey-grid">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Loading your surveys...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Survey Participation Modal -->
+    <div id="surveyModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let provider, signer, contract;
+        let currentAccount = null;
+        let surveys = [];
+        let mySurveys = [];
+        
+        // Contract ABI (simplified for demo)
+        const CONTRACT_ABI = [
+            "function createSurvey(string title, string description, string[] questionTexts, string[] questionTypes, string[][] questionOptions, uint256 startTime, uint256 duration) external payable",
+            "function participateInSurveyGasless(uint256 surveyId, string[] answers, address participant, bytes signature) external",
+            "function withdrawRewardsGasless(address participant, bytes signature) external",
+            "function completeSurvey(uint256 surveyId) external",
+            "function getTotalSurveys() external view returns (uint256)",
+            "function getSurveyDetails(uint256 surveyId) external view returns (address, string, string, uint256, uint256, uint256, bool, bool, uint256, uint256)",
+            "function getSurveyQuestion(uint256 surveyId, uint256 questionIndex) external view returns (string, string, string[])",
+            "function hasUserParticipated(uint256 surveyId, address user) external view returns (bool)",
+            "function getUserRewards(address user) external view returns (uint256)",
+            "function getNonce(address user) external view returns (uint256)",
+            "event SurveyCreated(uint256 indexed surveyId, address indexed creator, string title, uint256 rewardAmount)",
+            "event SurveyParticipated(uint256 indexed surveyId, address indexed participant)",
+            "event SurveyCompleted(uint256 indexed surveyId, uint256 totalParticipants)",
+            "event RewardDistributed(uint256 indexed surveyId, address indexed participant, uint256 amount)",
+            "event RewardWithdrawn(address indexed participant, uint256 amount)",
+            "event GaslessTransaction(address indexed user, uint256 indexed surveyId, string action)"
+        ];
+
+        const CONTRACT_ADDRESS = 'YOUR_CONTRACT_ADDRESS_HERE'; // Will be set after deployment
+        const API_BASE_URL = 'http://localhost:3000/api';
+
+        // Initialize the application
+        window.addEventListener('load', async () => {
+            await initializeApp();
+        });
+
+        async function initializeApp() {
+            // Set default start time to 1 hour from now
+            const now = new Date();
+            now.setHours(now.getHours() + 1);
+            document.getElementById('startTime').value = now.toISOString().slice(0, 16);
+            
+            // Check if MetaMask is installed
+            if (typeof window.ethereum !== 'undefined') {
+                await connectWallet();
+            } else {
+                showAlert('Please install MetaMask to use this application', 'error');
+            }
+        }
+
+        async function connectWallet() {
+            try {
+                provider = new ethers.providers.Web3Provider(window.ethereum);
+                await provider.send("eth_requestAccounts", []);
+                signer = provider.getSigner();
+                currentAccount = await signer.getAddress();
+                
+                document.getElementById('walletAddress').textContent = `${currentAccount.slice(0, 6)}...${currentAccount.slice(-4)}`;
+                document.getElementById('connectBtn').style.display = 'none';
+                document.getElementById('switchNetworkBtn').style.display = 'inline-block';
+                
+                // Initialize contract
+                contract = new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+                
+                // Load data
+                await loadSurveys();
+                await loadMySurveys();
+                await loadRewards();
+                
+                showAlert('Wallet connected successfully!', 'success');
+                
+                // Listen for account changes
+                window.ethereum.on('accountsChanged', async (accounts) => {
+                    if (accounts.length === 0) {
+                        // User disconnected
+                        currentAccount = null;
+                        document.getElementById('walletAddress').textContent = 'Not connected';
+                        document.getElementById('connectBtn').style.display = 'inline-block';
+                        document.getElementById('switchNetworkBtn').style.display = 'none';
+                    } else {
+                        // Account changed
+                        currentAccount = accounts[0];
+                        document.getElementById('walletAddress').textContent = `${currentAccount.slice(0, 6)}...${currentAccount.slice(-4)}`;
+                        await loadSurveys();
+                        await loadMySurveys();
+                        await loadRewards();
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Error connecting wallet:', error);
+                showAlert('Failed to connect wallet: ' + error.message, 'error');
+            }
+        }
+
+        async function switchToAvalanche() {
+            try {
+                await window.ethereum.request({
+                    method: 'wallet_addEthereumChain',
+                    params: [{
+                        chainId: '0xa869', // 43113 in hex
+                        chainName: 'Avalanche Fuji Testnet',
+                        nativeCurrency: {
+                            name: 'AVAX',
+                            symbol: 'AVAX',
+                            decimals: 18
+                        },
+                        rpcUrls: ['https://api.avax-test.network/ext/bc/C/rpc'],
+                        blockExplorerUrls: ['https://testnet.snowtrace.io/']
+                    }]
+                });
+                
+                await window.ethereum.request({
+                    method: 'wallet_switchEthereumChain',
+                    params: [{ chainId: '0xa869' }]
+                });
+                
+                showAlert('Switched to Avalanche Fuji Testnet!', 'success');
+                
+            } catch (error) {
+                console.error('Error switching network:', error);
+                showAlert('Failed to switch network: ' + error.message, 'error');
+            }
+        }
+
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            // Add active class to selected tab
+            event.target.classList.add('active');
+        }
+
+        function addQuestion() {
+            const questionsContainer = document.getElementById('questionsContainer');
+            const questionDiv = document.createElement('div');
+            questionDiv.className = 'question-item';
+            questionDiv.innerHTML = `
+                <div class="question-header">
+                    <h4>Question ${document.querySelectorAll('.question-item').length + 1}</h4>
+                    <button type="button" class="remove-btn" onclick="removeQuestion(this)">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label>Question Text</label>
+                    <input type="text" class="form-control question-text" placeholder="Enter your question" required>
+                </div>
+                <div class="form-group">
+                    <label>Question Type</label>
+                    <div class="question-type-selector">
+                        <button type="button" class="type-btn active" data-type="multiple_choice">Multiple Choice</button>
+                        <button type="button" class="type-btn" data-type="text">Text</button>
+                        <button type="button" class="type-btn" data-type="rating">Rating</button>
+                    </div>
+                </div>
+                <div class="options-container" id="options-${Date.now()}">
+                    <div class="option-input">
+                        <input type="text" class="form-control" placeholder="Option 1" required>
+                        <button type="button" class="remove-btn" onclick="removeOption(this)">Remove</button>
+                    </div>
+                    <div class="option-input">
+                        <input type="text" class="form-control" placeholder="Option 2" required>
+                        <button type="button" class="remove-btn" onclick="removeOption(this)">Remove</button>
+                    </div>
+                    <button type="button" class="btn" onclick="addOption(this)">
+                        <i class="fas fa-plus"></i> Add Option
+                    </button>
+                </div>
+            `;
+            
+            questionsContainer.insertBefore(questionDiv, questionsContainer.lastElementChild);
+            
+            // Add event listeners for type buttons
+            const typeButtons = questionDiv.querySelectorAll('.type-btn');
+            typeButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    typeButtons.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        }
+
+        function removeQuestion(button) {
+            button.closest('.question-item').remove();
+        }
+
+        function addOption(button) {
+            const optionsContainer = button.previousElementSibling;
+            const optionDiv = document.createElement('div');
+            optionDiv.className = 'option-input';
+            optionDiv.innerHTML = `
+                <input type="text" class="form-control" placeholder="New option" required>
+                <button type="button" class="remove-btn" onclick="removeOption(this)">Remove</button>
+            `;
+            optionsContainer.appendChild(optionDiv);
+        }
+
+        function removeOption(button) {
+            button.closest('.option-input').remove();
+        }
+
+        async function createSurvey(event) {
+            event.preventDefault();
+            
+            if (!signer) {
+                showAlert('Please connect your wallet first', 'error');
+                return;
+            }
+            
+            try {
+                showLoading(true);
+                
+                const title = document.getElementById('surveyTitle').value;
+                const description = document.getElementById('surveyDescription').value;
+                const rewardAmount = ethers.utils.parseEther(document.getElementById('rewardAmount').value);
+                const startTime = Math.floor(new Date(document.getElementById('startTime').value).getTime() / 1000);
+                const duration = parseInt(document.getElementById('duration').value) * 3600; // Convert hours to seconds
+                
+                // Collect questions
+                const questions = [];
+                const questionTypes = [];
+                const questionOptions = [];
+                
+                document.querySelectorAll('.question-item').forEach((item, index) => {
+                    const questionText = item.querySelector('.question-text').value;
+                    const questionType = item.querySelector('.type-btn.active').dataset.type;
+                    const options = Array.from(item.querySelectorAll('.option-input input')).map(input => input.value).filter(val => val.trim() !== '');
+                    
+                    questions.push(questionText);
+                    questionTypes.push(questionType);
+                    questionOptions.push(options);
+                });
+                
+                if (questions.length === 0) {
+                    showAlert('Please add at least one question', 'error');
+                    return;
+                }
+                
+                // Create survey transaction
+                const tx = await contract.createSurvey(
+                    title,
+                    description,
+                    questions,
+                    questionTypes,
+                    questionOptions,
+                    startTime,
+                    duration,
+                    { value: rewardAmount }
+                );
+                
+                await tx.wait();
+                
+                showAlert('Survey created successfully!', 'success');
+                document.getElementById('surveyForm').reset();
+                document.getElementById('questionsContainer').innerHTML = '<div class="question-builder"><button type="button" class="btn" onclick="addQuestion()"><i class="fas fa-plus"></i> Add Question</button></div>';
+                
+                await loadSurveys();
+                await loadMySurveys();
+                
+            } catch (error) {
+                console.error('Error creating survey:', error);
+                showAlert('Failed to create survey: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function loadSurveys() {
+            if (!contract) return;
+            
+            try {
+                const totalSurveys = await contract.getTotalSurveys();
+                surveys = [];
+                
+                for (let i = 1; i <= totalSurveys; i++) {
+                    try {
+                        const details = await contract.getSurveyDetails(i);
+                        const survey = {
+                            id: i,
+                            creator: details[0],
+                            title: details[1],
+                            description: details[2],
+                            rewardAmount: ethers.utils.formatEther(details[3]),
+                            startTime: details[4],
+                            endTime: details[5],
+                            isActive: details[6],
+                            isCompleted: details[7],
+                            totalParticipants: details[8].toNumber(),
+                            questionCount: details[9].toNumber()
+                        };
+                        
+                        if (currentAccount) {
+                            survey.hasParticipated = await contract.hasUserParticipated(i, currentAccount);
+                        }
+                        
+                        surveys.push(survey);
+                    } catch (error) {
+                        console.error(`Error loading survey ${i}:`, error);
+                    }
+                }
+                
+                displaySurveys();
+                
+            } catch (error) {
+                console.error('Error loading surveys:', error);
+                showAlert('Failed to load surveys: ' + error.message, 'error');
+            }
+        }
+
+        function displaySurveys() {
+            const container = document.getElementById('surveysList');
+            
+            if (surveys.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #718096;">No surveys available</p>';
+                return;
+            }
+            
+            container.innerHTML = surveys.map(survey => {
+                const now = Math.floor(Date.now() / 1000);
+                let status = 'active';
+                let statusText = 'Active';
+                
+                if (survey.isCompleted) {
+                    status = 'completed';
+                    statusText = 'Completed';
+                } else if (now > survey.endTime) {
+                    status = 'expired';
+                    statusText = 'Expired';
+                }
+                
+                const startDate = new Date(survey.startTime * 1000).toLocaleDateString();
+                const endDate = new Date(survey.endTime * 1000).toLocaleDateString();
+                
+                return `
+                    <div class="survey-card">
+                        <div class="survey-title">${survey.title}</div>
+                        <div class="survey-description">${survey.description}</div>
+                        <div class="survey-meta">
+                            <span><i class="fas fa-calendar"></i> ${startDate} - ${endDate}</span>
+                            <span class="status-badge status-${status}">${statusText}</span>
+                        </div>
+                        <div class="survey-meta">
+                            <span><i class="fas fa-users"></i> ${survey.totalParticipants} participants</span>
+                            <span class="reward-amount">${survey.rewardAmount} AVAX</span>
+                        </div>
+                        <div class="survey-meta">
+                            <span><i class="fas fa-question-circle"></i> ${survey.questionCount} questions</span>
+                            ${survey.hasParticipated ? '<span style="color: #38a169;"><i class="fas fa-check"></i> Participated</span>' : ''}
+                        </div>
+                        ${!survey.hasParticipated && status === 'active' ? 
+                            `<button class="btn" onclick="participateInSurvey(${survey.id})">
+                                <i class="fas fa-play"></i> Participate (Gasless)
+                            </button>` : ''
+                        }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function participateInSurvey(surveyId) {
+            if (!signer) {
+                showAlert('Please connect your wallet first', 'error');
+                return;
+            }
+            
+            try {
+                const survey = surveys.find(s => s.id === surveyId);
+                if (!survey) return;
+                
+                // Load survey questions
+                const questions = [];
+                for (let i = 0; i < survey.questionCount; i++) {
+                    const questionData = await contract.getSurveyQuestion(surveyId, i);
+                    questions.push({
+                        text: questionData[0],
+                        type: questionData[1],
+                        options: questionData[2]
+                    });
+                }
+                
+                // Show participation modal
+                showParticipationModal(survey, questions);
+                
+            } catch (error) {
+                console.error('Error loading survey questions:', error);
+                showAlert('Failed to load survey questions: ' + error.message, 'error');
+            }
+        }
+
+        function showParticipationModal(survey, questions) {
+            const modal = document.getElementById('surveyModal');
+            const content = document.getElementById('modalContent');
+            
+            const now = Math.floor(Date.now() / 1000);
+            const timeLeft = survey.endTime - now;
+            const hours = Math.floor(timeLeft / 3600);
+            const minutes = Math.floor((timeLeft % 3600) / 60);
+            
+            content.innerHTML = `
+                <h2>${survey.title}</h2>
+                <p>${survey.description}</p>
+                
+                <div class="reward-info">
+                    <div class="reward-amount-large">${survey.rewardAmount} AVAX</div>
+                    <p>Reward pool</p>
+                </div>
+                
+                <div class="timer">
+                    <div class="timer-value">${hours}h ${minutes}m</div>
+                    <p>Time remaining</p>
+                </div>
+                
+                <form id="participationForm">
+                    ${questions.map((question, index) => `
+                        <div class="form-group">
+                            <label>${index + 1}. ${question.text}</label>
+                            ${question.type === 'multiple_choice' ? 
+                                question.options.map(option => `
+                                    <div style="margin: 10px 0;">
+                                        <input type="radio" name="q${index}" value="${option}" required>
+                                        <label>${option}</label>
+                                    </div>
+                                `).join('') :
+                                question.type === 'rating' ?
+                                `<select class="form-control" name="q${index}" required>
+                                    <option value="">Select rating</option>
+                                    <option value="1">1 - Poor</option>
+                                    <option value="2">2 - Fair</option>
+                                    <option value="3">3 - Good</option>
+                                    <option value="4">4 - Very Good</option>
+                                    <option value="5">5 - Excellent</option>
+                                </select>` :
+                                `<textarea class="form-control" name="q${index}" rows="3" placeholder="Your answer" required></textarea>`
+                            }
+                        </div>
+                    `).join('')}
+                    
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-paper-plane"></i> Submit Survey
+                    </button>
+                </form>
+            `;
+            
+            modal.style.display = 'block';
+            
+            // Handle form submission
+            document.getElementById('participationForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await submitSurvey(survey.id, questions);
+            });
+        }
+
+        async function submitSurvey(surveyId, questions) {
+            try {
+                showLoading(true);
+                
+                const form = document.getElementById('participationForm');
+                const answers = questions.map((_, index) => {
+                    const input = form.querySelector(`[name="q${index}"]`);
+                    if (input.type === 'radio') {
+                        return form.querySelector(`[name="q${index}"]:checked`).value;
+                    }
+                    return input.value;
+                });
+                
+                // Use gasless transaction
+                await participateInSurveyGasless(surveyId, answers);
+                
+            } catch (error) {
+                console.error('Error submitting survey:', error);
+                showAlert('Failed to submit survey: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function participateInSurveyGasless(surveyId, answers) {
+            try {
+                // Get user nonce
+                const nonceResponse = await fetch(`${API_BASE_URL}/nonce/${currentAccount}`);
+                const nonceData = await nonceResponse.json();
+                const nonce = nonceData.nonce;
+                
+                // Create message for signature
+                const message = {
+                    surveyId: surveyId,
+                    answers: answers,
+                    nonce: nonce
+                };
+                
+                // Sign the message
+                const signature = await signer._signTypedData(
+                    {
+                        name: 'SurveyRewards',
+                        version: '1.0.0',
+                        chainId: 43113,
+                        verifyingContract: CONTRACT_ADDRESS
+                    },
+                    {
+                        ParticipateInSurvey: [
+                            { name: 'surveyId', type: 'uint256' },
+                            { name: 'answers', type: 'string[]' },
+                            { name: 'nonce', type: 'uint256' }
+                        ]
+                    },
+                    message
+                );
+                
+                // Relay the transaction
+                const response = await fetch(`${API_BASE_URL}/relay/participate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        surveyId: surveyId,
+                        answers: answers,
+                        participant: currentAccount,
+                        signature: signature
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert('Survey participated successfully (Gasless)!', 'success');
+                    closeModal();
+                    await loadSurveys();
+                } else {
+                    showAlert('Failed to participate: ' + result.error, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Error participating in survey:', error);
+                showAlert('Failed to participate: ' + error.message, 'error');
+            }
+        }
+
+        async function loadMySurveys() {
+            if (!contract || !currentAccount) return;
+            
+            try {
+                mySurveys = surveys.filter(survey => survey.creator.toLowerCase() === currentAccount.toLowerCase());
+                displayMySurveys();
+                
+            } catch (error) {
+                console.error('Error loading my surveys:', error);
+            }
+        }
+
+        function displayMySurveys() {
+            const container = document.getElementById('mySurveysList');
+            
+            if (mySurveys.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #718096;">You haven\'t created any surveys yet</p>';
+                return;
+            }
+            
+            container.innerHTML = mySurveys.map(survey => {
+                const now = Math.floor(Date.now() / 1000);
+                let status = 'active';
+                let statusText = 'Active';
+                
+                if (survey.isCompleted) {
+                    status = 'completed';
+                    statusText = 'Completed';
+                } else if (now > survey.endTime) {
+                    status = 'expired';
+                    statusText = 'Expired';
+                }
+                
+                const startDate = new Date(survey.startTime * 1000).toLocaleDateString();
+                const endDate = new Date(survey.endTime * 1000).toLocaleDateString();
+                
+                return `
+                    <div class="survey-card">
+                        <div class="survey-title">${survey.title}</div>
+                        <div class="survey-description">${survey.description}</div>
+                        <div class="survey-meta">
+                            <span><i class="fas fa-calendar"></i> ${startDate} - ${endDate}</span>
+                            <span class="status-badge status-${status}">${statusText}</span>
+                        </div>
+                        <div class="survey-meta">
+                            <span><i class="fas fa-users"></i> ${survey.totalParticipants} participants</span>
+                            <span class="reward-amount">${survey.rewardAmount} AVAX</span>
+                        </div>
+                        ${!survey.isCompleted && now > survey.endTime ? 
+                            `<button class="btn btn-secondary" onclick="completeSurvey(${survey.id})">
+                                <i class="fas fa-check-circle"></i> Complete Survey
+                            </button>` : ''
+                        }
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function completeSurvey(surveyId) {
+            if (!signer) {
+                showAlert('Please connect your wallet first', 'error');
+                return;
+            }
+            
+            try {
+                showLoading(true);
+                
+                const tx = await contract.completeSurvey(surveyId);
+                await tx.wait();
+                
+                showAlert('Survey completed successfully!', 'success');
+                await loadSurveys();
+                await loadMySurveys();
+                
+            } catch (error) {
+                console.error('Error completing survey:', error);
+                showAlert('Failed to complete survey: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function loadRewards() {
+            if (!contract || !currentAccount) return;
+            
+            try {
+                const rewards = await contract.getUserRewards(currentAccount);
+                const rewardsFormatted = ethers.utils.formatEther(rewards);
+                
+                document.getElementById('totalRewards').textContent = `${rewardsFormatted} AVAX`;
+                
+            } catch (error) {
+                console.error('Error loading rewards:', error);
+            }
+        }
+
+        async function withdrawRewards() {
+            if (!signer) {
+                showAlert('Please connect your wallet first', 'error');
+                return;
+            }
+            
+            try {
+                showLoading(true);
+                
+                // Use gasless transaction
+                await withdrawRewardsGasless();
+                
+            } catch (error) {
+                console.error('Error withdrawing rewards:', error);
+                showAlert('Failed to withdraw rewards: ' + error.message, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function withdrawRewardsGasless() {
+            try {
+                // Get current rewards and nonce
+                const rewardsResponse = await fetch(`${API_BASE_URL}/rewards/${currentAccount}`);
+                const rewardsData = await rewardsResponse.json();
+                const rewards = ethers.utils.parseEther(rewardsData.rewards);
+                
+                const nonceResponse = await fetch(`${API_BASE_URL}/nonce/${currentAccount}`);
+                const nonceData = await nonceResponse.json();
+                const nonce = nonceData.nonce;
+                
+                // Create message for signature
+                const message = {
+                    participant: currentAccount,
+                    amount: rewards.toString(),
+                    nonce: nonce
+                };
+                
+                // Sign the message
+                const signature = await signer._signTypedData(
+                    {
+                        name: 'SurveyRewards',
+                        version: '1.0.0',
+                        chainId: 43113,
+                        verifyingContract: CONTRACT_ADDRESS
+                    },
+                    {
+                        WithdrawRewards: [
+                            { name: 'participant', type: 'address' },
+                            { name: 'amount', type: 'uint256' },
+                            { name: 'nonce', type: 'uint256' }
+                        ]
+                    },
+                    message
+                );
+                
+                // Relay the transaction
+                const response = await fetch(`${API_BASE_URL}/relay/withdraw`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        participant: currentAccount,
+                        signature: signature
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showAlert(`Withdrew ${result.amount} AVAX successfully (Gasless)!`, 'success');
+                    await loadRewards();
+                } else {
+                    showAlert('Failed to withdraw: ' + result.error, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Error withdrawing rewards:', error);
+                showAlert('Failed to withdraw: ' + error.message, 'error');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('surveyModal').style.display = 'none';
+        }
+
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = message;
+            
+            document.querySelector('.container').insertBefore(alertDiv, document.querySelector('.container').firstChild);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        function showLoading(show) {
+            const loadingElements = document.querySelectorAll('.loading');
+            loadingElements.forEach(el => {
+                el.style.display = show ? 'block' : 'none';
+            });
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('surveyModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        // Add form submission handler
+        document.getElementById('surveyForm').addEventListener('submit', createSurvey);
+    </script>
+</body>
+</html>

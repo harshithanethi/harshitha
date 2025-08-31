@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"exit 1\""
+  },
+  "dependencies": {
+    "ethers": "^6.7.0",
+    "dotenv": "^16.0.0"
+  },
+  "name": "survey-rewards-dapp",
+  "version": "1.0.0",
+  "description": "Survey platform with blockchain rewards on Avalanche Fuji"
+}
